@@ -236,22 +236,74 @@ void menuKelolaData() {
 // ============================================================================
 //                         FADHIL : BINARY SEARCH TREE
 // ============================================================================
+static int bandingKey(const Produk* a, const Produk* b) {
+    if (a->harga != b->harga) return a->harga < b->harga ? -1 : 1;
+    if (a->kode != b->kode) return a->kode < b->kode ? -1 : 1;
+    if (a == b) return 0;
+    return less<const Produk*>()(a, b) ? -1 : 1;
+}
+
 NodeBST* insertBST(NodeBST* r, Produk* p, Toko* t) {
-    // TODO: kunci (harga, kode), return root baru
+    if (!r) return new NodeBST{p, t, nullptr, nullptr};
+    if (bandingKey(p, r->produk) < 0) r->left = insertBST(r->left, p, t);
+    else r->right = insertBST(r->right, p, t);
     return r;
 }
+
 NodeBST* deleteBST(NodeBST* r, Produk* p) {
-    // TODO: 3 kasus (0, 1, 2 anak), return root baru
+    if (!r) return nullptr;
+    int c = bandingKey(p, r->produk);
+    if (c < 0) {
+        r->left = deleteBST(r->left, p);
+    } else if (c > 0) {
+        r->right = deleteBST(r->right, p);
+    } else {
+        if (!r->left) {  // 0 atau 1 anak (kanan)
+            NodeBST* tmp = r->right;
+            delete r;
+            return tmp;
+        }
+        if (!r->right) {  // 1 anak (kiri)
+            NodeBST* tmp = r->left;
+            delete r;
+            return tmp;
+        }
+        // 2 anak: ganti dengan successor (paling kiri di subtree kanan)
+        NodeBST* s = r->right;
+        while (s->left) s = s->left;
+        r->produk = s->produk;
+        r->toko = s->toko;
+        r->right = deleteBST(r->right, s->produk);
+    }
     return r;
 }
+
 void cariRentang(NodeBST* r, int lo, int hi) {
-    // TODO: in-order dengan pruning, pakai cetakProduk
+    if (!r) return;
+    if (r->produk->harga >= lo) cariRentang(r->left, lo, hi);
+    if (r->produk->harga >= lo && r->produk->harga <= hi)
+        cetakProduk(r->produk, r->toko);
+    if (r->produk->harga <= hi) cariRentang(r->right, lo, hi);
 }
+
 void tampilTermurah() {
-    // TODO: node paling kiri
+    if (!root) {
+        cout << "Belum ada produk.\n";
+        return;
+    }
+    NodeBST* n = root;
+    while (n->left) n = n->left;
+    cetakProduk(n->produk, n->toko);
 }
+
 void tampilTermahal() {
-    // TODO: node paling kanan
+    if (!root) {
+        cout << "Belum ada produk.\n";
+        return;
+    }
+    NodeBST* n = root;
+    while (n->right) n = n->right;
+    cetakProduk(n->produk, n->toko);
 }
 
 // ============================================================================
