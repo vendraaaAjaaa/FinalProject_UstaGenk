@@ -5,6 +5,7 @@
 //  Vendra : Business Logic & Integrasi
 // ============================================================================
 #include <iostream>
+#include <limits>
 #include "marketplace.h"
 using namespace std;
 
@@ -16,6 +17,13 @@ void cetakProduk(const Produk* p, const Toko* t) {
     cout << "[" << p->kode << "] " << p->nama << " | " << p->kategori
          << " | Rp" << p->harga << " | stok " << p->stok
          << " | Toko: " << t->nama << " (" << t->kota << ")\n";
+}
+
+string bacaBaris(const string& prompt) {
+    cout << prompt;
+    string s;
+    getline(cin >> ws, s);
+    return s;
 }
 
 // ============================================================================
@@ -132,7 +140,7 @@ void tampilProduk(const string& idToko) {
     for (Produk* p = t->child; p; p = p->next) cetakProduk(p, t);
 }
 Produk* cariProduk(const string& idToko, const string& kode) {
-    oko* t = cariToko(idToko);
+    Toko* t = cariToko(idToko);
     if (!t) return nullptr;
     for (Produk* p = t->child; p; p = p->next)
         if (p->kode == kode) return p;
@@ -310,12 +318,50 @@ void tampilTermahal() {
 //                    VENDRA : BUSINESS LOGIC & INTEGRASI
 // ============================================================================
 long long hitungNilaiStok(const Toko* t) {
-    // TODO
-    return 0;
+    if (!t) return 0;
+    long long total = 0;
+    for (const Produk* p = t->child; p; p = p->next)
+        total += static_cast<long long>(p->harga) * p->stok;   // cegah overflow int
+    return total;
 }
+ 
 void tokoNilaiStokTertinggi() {
-    // TODO
+    if (!headToko) {
+        cout << "Belum ada toko.\n";
+        return;
+    }
+    long long maks = hitungNilaiStok(headToko);
+    for (Toko* t = headToko->next; t; t = t->next) {
+        long long nilai = hitungNilaiStok(t);
+        if (nilai > maks) maks = nilai;
+    }
+    // tampilkan semua toko yang nilainya sama dengan maksimum (kalau seri)
+    cout << "Toko dengan nilai stok tertinggi:\n";
+    for (Toko* t = headToko; t; t = t->next)
+        if (hitungNilaiStok(t) == maks)
+            cout << "[" << t->id << "] " << t->nama << " (" << t->kota
+                 << ") | nilai stok Rp" << maks << "\n";
 }
+ 
 void hapusStokNol(const string& idToko) {
-    // TODO: tiap produk stok 0 -> deleteBST dulu, lalu lepas dari child list
+    Toko* t = cariToko(idToko);
+    if (!t) {
+        cout << "Toko tidak ditemukan.\n";
+        return;
+    }
+    int jumlah = 0;
+    Produk* p = t->child;
+    while (p) {
+        Produk* berikut = p->next;       // simpan dulu sebelum p dihapus
+        if (p->stok == 0) {
+            root = deleteBST(root, p);   // BST DULU
+            lepasProduk(t, p);
+            cout << "Dihapus: [" << p->kode << "] " << p->nama << "\n";
+            delete p;
+            jumlah++;
+        }
+        p = berikut;
+    }
+    if (jumlah == 0) cout << "Tidak ada produk dengan stok 0.\n";
+    else cout << jumlah << " produk stok 0 dihapus.\n";
 }

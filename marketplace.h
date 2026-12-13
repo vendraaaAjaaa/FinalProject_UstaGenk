@@ -44,6 +44,11 @@ extern NodeBST* root;           // root BST harga
 
 // ============================ HELPER BERSAMA ================================
 void cetakProduk(const Produk* p, const Toko* t);
+std::string bacaBaris(const std::string& prompt);
+int bacaInt(const std::string& prompt);
+int bacaInt(const std::string& prompt, int min, int max);
+float bacaFloat(const std::string& prompt);
+void lepasProduk(Toko* t, Produk* p);  // hapus dari child list (tanpa delete)
 
 // ============================ DZAKY : MLL (CRUD) ============================
 // Toko
