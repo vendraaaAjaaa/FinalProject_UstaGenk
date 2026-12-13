@@ -99,25 +99,138 @@ void hapusToko(const string& id) {
 // ---- Produk (Child) ----
 void tambahProduk(const string& idToko, const string& kode, const string& nama,
                   const string& kategori, int harga, int stok) {
-    // TODO: sambung ke child toko, lalu root = insertBST(root, produkBaru, toko);
+    Toko* t = cariToko(idToko);
+    if (!t) {
+        cout << "Toko tidak ditemukan.\n";
+        return;
+    }
+    if (cariProduk(idToko, kode)) {
+        cout << "Kode produk '" << kode << "' sudah ada di toko ini.\n";
+        return;
+    }
+    Produk* baru = new Produk{kode, nama, kategori, harga, stok, nullptr};
+    if (!t->child) {
+        t->child = baru;
+    } else {
+        Produk* p = t->child;
+        while (p->next) p = p->next;
+        p->next = baru;
+    }
+    root = insertBST(root, baru, t);
+    cout << "Produk '" << nama << "' ditambahkan.\n";
 }
 void tampilProduk(const string& idToko) {
-    // TODO
+    Toko* t = cariToko(idToko);
+    if (!t) {
+        cout << "Toko tidak ditemukan.\n";
+        return;
+    }
+    if (!t->child) {
+        cout << "Toko belum punya produk.\n";
+        return;
+    }
+    for (Produk* p = t->child; p; p = p->next) cetakProduk(p, t);
 }
 Produk* cariProduk(const string& idToko, const string& kode) {
-    // TODO
+    oko* t = cariToko(idToko);
+    if (!t) return nullptr;
+    for (Produk* p = t->child; p; p = p->next)
+        if (p->kode == kode) return p;
     return nullptr;
 }
 void ubahProduk(const string& idToko, const string& kode) {
-    // TODO: jika harga diubah, BST harus diperbarui (deleteBST lalu insertBST)
+    Toko* t = cariToko(idToko);
+    Produk* p = cariProduk(idToko, kode);
+    if (!t || !p) {
+        cout << "Toko atau produk tidak ditemukan.\n";
+        return;
+    }
+    // keluarkan dari BST dulu karena kunci (harga) bisa berubah
+    root = deleteBST(root, p);
+    p->nama = bacaBaris("Nama baru     : ");
+    p->kategori = bacaBaris("Kategori baru : ");
+    p->harga = bacaInt("Harga baru    : ");
+    p->stok = bacaInt("Stok baru     : ");
+    root = insertBST(root, p, t);
+    cout << "Produk diperbarui.\n";
 }
 void hapusProduk(const string& idToko, const string& kode) {
-    // TODO: root = deleteBST(root, produk) DULU, baru lepas dari list & delete
+    Toko* t = cariToko(idToko);
+    Produk* p = cariProduk(idToko, kode);
+    if (!t || !p) {
+        cout << "Toko atau produk tidak ditemukan.\n";
+        return;
+    }
+    root = deleteBST(root, p);  // BST DULU
+    lepasProduk(t, p);
+    delete p;
+    cout << "Produk dihapus.\n";
 }
 
 // ---- Menu ----
 void menuKelolaData() {
-    // TODO: submenu CRUD toko & produk
+    int pilih;
+    do {
+        cout << "\n=== KELOLA DATA ===\n"
+             << "1. Tambah toko\n"
+             << "2. Tampil semua toko\n"
+             << "3. Ubah toko\n"
+             << "4. Hapus toko\n"
+             << "5. Tambah produk\n"
+             << "6. Tampil produk toko\n"
+             << "7. Ubah produk\n"
+             << "8. Hapus produk\n"
+             << "0. Kembali\n";
+        pilih = bacaInt("Pilih: ");
+        switch (pilih) {
+            case 1: {
+                string id = bacaBaris("ID toko : ");
+                string nama = bacaBaris("Nama    : ");
+                string kota = bacaBaris("Kota    : ");
+                float rating = bacaFloat("Rating  : ");
+                tambahToko(id, nama, kota, rating);
+                break;
+            }
+            case 2:
+                tampilSemuaToko();
+                break;
+            case 3:
+                ubahToko(bacaBaris("ID toko : "));
+                break;
+            case 4:
+                hapusToko(bacaBaris("ID toko : "));
+                break;
+            case 5: {
+                string id = bacaBaris("ID toko  : ");
+                string kode = bacaBaris("Kode     : ");
+                string nama = bacaBaris("Nama     : ");
+                string kat = bacaBaris("Kategori : ");
+                int harga = bacaInt("Harga    : ");
+                int stok = bacaInt("Stok     : ");
+                tambahProduk(id, kode, nama, kat, harga, stok);
+                break;
+            }
+            case 6:
+                tampilProduk(bacaBaris("ID toko : "));
+                break;
+            case 7: {
+                string id = bacaBaris("ID toko : ");
+                string kode = bacaBaris("Kode    : ");
+                ubahProduk(id, kode);
+                break;
+            }
+            case 8: {
+                string id = bacaBaris("ID toko : ");
+                string kode = bacaBaris("Kode    : ");
+                hapusProduk(id, kode);
+                break;
+            }
+            case 0:
+                break;
+            default:
+                cout << "Pilihan tidak valid.\n";
+        }
+    } while (pilih != 0 && !cin.eof());
 }
 
 // ============================================================================
