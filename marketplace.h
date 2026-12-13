@@ -75,10 +75,13 @@ NodeBST* deleteBST(NodeBST* r, Produk* p);
 void cariRentang(NodeBST* r, int lo, int hi);            // range search
 void tampilTermurah();
 void tampilTermahal();
+void cariBST(int harga);                                 // cari harga tepat
+void inOrder(NodeBST* r);                               // traversal harga naik
 
 // ============================ VENDRA : BUSINESS LOGIC =======================
 long long hitungNilaiStok(const Toko* t);                // sum(harga x stok)
 void tokoNilaiStokTertinggi();
 void hapusStokNol(const std::string& idToko);            // hapus dari MLL + BST
+int hitungParentDariChild(const std::string& kode);      // jumlah toko yang menjual produk
 
 #endif
