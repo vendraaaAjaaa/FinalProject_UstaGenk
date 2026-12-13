@@ -23,20 +23,77 @@ void cetakProduk(const Produk* p, const Toko* t) {
 // ============================================================================
 // ---- Toko (Parent) ----
 void tambahToko(const string& id, const string& nama, const string& kota, float rating) {
-    // TODO
+     if (cariToko(id)) {
+        cout << "ID toko '" << id << "' sudah ada.\n";
+        return;
+    }
+    Toko* baru = new Toko{id, nama, kota, rating, nullptr, nullptr};
+    if (!headToko) {
+        headToko = baru;
+    } else {
+        Toko* t = headToko;
+        while (t->next) t = t->next;
+        t->next = baru;
+    }
+    cout << "Toko '" << nama << "' ditambahkan.\n";
 }
 void tampilSemuaToko() {
-    // TODO
+    if (!headToko) {
+        cout << "Belum ada toko.\n";
+        return;
+    }
+    for (Toko* t = headToko; t; t = t->next) {
+        cout << "[" << t->id << "] " << t->nama << " | " << t->kota
+             << " | rating " << t->rating << "\n";
+        if (!t->child) {
+            cout << "    (belum ada produk)\n";
+            continue;
+        }
+        for (Produk* p = t->child; p; p = p->next) {
+            cout << "    ";
+            cetakProduk(p, t);
+        }
+    }
 }
 Toko* cariToko(const string& id) {
-    // TODO
+    for (Toko* t = headToko; t; t = t->next)
+        if (t->id == id) return t;
     return nullptr;
 }
 void ubahToko(const string& id) {
-    // TODO
+    Toko* t = cariToko(id);
+    if (!t) {
+        cout << "Toko tidak ditemukan.\n";
+        return;
+    }
+    t->nama = bacaBaris("Nama baru   : ");
+    t->kota = bacaBaris("Kota baru   : ");
+    t->rating = bacaFloat("Rating baru : ");
+    cout << "Toko diperbarui.\n";
 }
 void hapusToko(const string& id) {
-    // TODO
+    Toko* prev = nullptr;
+    Toko* t = headToko;
+    while (t && t->id != id) {
+        prev = t;
+        t = t->next;
+    }
+    if (!t) {
+        cout << "Toko tidak ditemukan.\n";
+        return;
+    }
+    // hapus semua produknya (BST dulu, baru delete node list)
+    Produk* p = t->child;
+    while (p) {
+        Produk* next = p->next;
+        root = deleteBST(root, p);
+        delete p;
+        p = next;
+    }
+    if (prev) prev->next = t->next;
+    else headToko = t->next;
+    delete t;
+    cout << "Toko beserta seluruh produknya dihapus.\n";
 }
 
 // ---- Produk (Child) ----
