@@ -5,7 +5,8 @@
 //  Vendra : Business Logic & Integrasi
 // ============================================================================
 #include <iostream>
-#include <limits>
+#include <sstream>
+
 #include "marketplace.h"
 using namespace std;
 
@@ -26,6 +27,34 @@ string bacaBaris(const string& prompt) {
     return s;
 }
 
+template <typename T>
+static T bacaAngka(const string& prompt) {
+    while (true) {
+        string baris = bacaBaris(prompt);
+        if (baris.empty() && cin.eof()) return 0;
+        istringstream ss(baris);
+        T x;
+        char sisa;
+        if (ss >> x && !(ss >> sisa)) return x;
+        cout << "Input harus angka (desimal pakai titik).\n";
+    }
+}
+ 
+int bacaInt(const string& prompt) { return bacaAngka<int>(prompt); }
+float bacaFloat(const string& prompt) { return bacaAngka<float>(prompt); }
+ 
+void lepasProduk(Toko* t, Produk* p) {
+    if (!t || !p) return;
+    if (t->child == p) {
+        t->child = p->next;
+    } else {
+        Produk* prev = t->child;
+        while (prev && prev->next != p) prev = prev->next;
+        if (!prev) return;
+        prev->next = p->next;
+    }
+    p->next = nullptr;
+}
 // ============================================================================
 //                         DZAKY : MULTI LINKED LIST
 // ============================================================================
