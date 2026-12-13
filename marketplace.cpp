@@ -343,6 +343,33 @@ void tampilTermahal() {
     cetakProduk(n->produk, n->toko);
 }
 
+// Cari semua produk dengan harga tepat 'harga' (bisa lebih dari satu).
+static int cariHargaRek(NodeBST* r, int harga) {
+    if (!r) return 0;
+    int n = 0;
+    if (r->produk->harga >= harga) n += cariHargaRek(r->left, harga);
+    if (r->produk->harga == harga) {
+        cetakProduk(r->produk, r->toko);
+        n++;
+    }
+    if (r->produk->harga <= harga) n += cariHargaRek(r->right, harga);
+    return n;
+}
+
+void cariBST(int harga) {
+    int n = cariHargaRek(root, harga);
+    if (n == 0) cout << "Tidak ada produk dengan harga tersebut.\n";
+    else cout << n << " produk ditemukan.\n";
+}
+
+// Traversal in-order: harga naik (harga sama diurutkan kode).
+void inOrder(NodeBST* r) {
+    if (!r) return;
+    inOrder(r->left);
+    cetakProduk(r->produk, r->toko);
+    inOrder(r->right);
+}
+
 // ============================================================================
 //                    VENDRA : BUSINESS LOGIC & INTEGRASI
 // ============================================================================
@@ -393,4 +420,20 @@ void hapusStokNol(const string& idToko) {
     }
     if (jumlah == 0) cout << "Tidak ada produk dengan stok 0.\n";
     else cout << jumlah << " produk stok 0 dihapus.\n";
+}
+
+// Hitung berapa toko yang menjual produk dengan kode tertentu.
+int hitungParentDariChild(const string& kode) {
+    int n = 0;
+    for (Toko* t = headToko; t; t = t->next) {
+        for (Produk* p = t->child; p; p = p->next) {
+            if (p->kode == kode) {
+                n++;
+                break;
+            }
+        }
+    }
+    if (n == 0) cout << "Produk " << kode << " tidak dijual di toko mana pun.\n";
+    else cout << "Produk " << kode << " dijual oleh " << n << " toko.\n";
+    return n;
 }
