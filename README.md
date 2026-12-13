@@ -34,11 +34,11 @@ headToko -> [T01] ------------> [T02] -> ...
 Requires a C++11 compiler such as `g++`.
 
 ```bash
-g++ -std=c++11 main.cpp marketplace.cpp -o app
-./app
+g++ -std=c++11 main.cpp marketplace.cpp -o marketplace
+./marketplace
 ```
 
-On Windows, use `-o app.exe` and run `app.exe`.
+On Windows, use `-o marketplace.exe` and run `marketplace.exe`.
 
 ## Menu
 
